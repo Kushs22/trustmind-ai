@@ -49,34 +49,34 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-[100] h-14 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface)_92%,transparent)] backdrop-blur-[16px] backdrop-saturate-[1.8] md:h-16">
-      <nav className="page-wrap relative flex h-full items-center justify-between">
-        <Link href="/" className="relative z-[101] shrink-0">
+      <nav className="page-wrap flex h-full items-center gap-4">
+        <Link href="/" className="shrink-0">
           <BrandMark />
         </Link>
 
-        <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 lg:flex">
-          <a href={sectionHref("how-it-works")} className="nav-link">
+        <div className="hidden min-w-0 flex-1 items-center justify-center gap-5 overflow-hidden xl:flex">
+          <a href={sectionHref("how-it-works")} className="nav-link shrink-0 whitespace-nowrap">
             How it works
           </a>
-          <a href={sectionHref("features")} className="nav-link">
+          <a href={sectionHref("features")} className="nav-link shrink-0 whitespace-nowrap">
             Why TrustMind AI
           </a>
           {baseNavLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`nav-link ${pathname === link.href ? "nav-link-active" : ""}`}
+              className={`nav-link shrink-0 whitespace-nowrap ${pathname === link.href ? "nav-link-active" : ""}`}
             >
               {link.label}
             </Link>
           ))}
         </div>
 
-        <div className="relative z-[101] flex items-center gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           {accountLink ? (
             <Link
               href={accountLink.href}
-              className={`nav-link hidden sm:inline-flex ${
+              className={`nav-link hidden whitespace-nowrap sm:inline-flex ${
                 pathname === accountLink.href ? "nav-link-active" : ""
               }`}
             >
@@ -86,7 +86,7 @@ export function Header() {
             <button
               type="button"
               onClick={handleLogout}
-              className="nav-link hidden sm:inline-flex"
+              className="nav-link hidden whitespace-nowrap sm:inline-flex"
             >
               Log out
             </button>
@@ -98,14 +98,14 @@ export function Header() {
           <button
             type="button"
             onClick={() => openHelpPanel()}
-            className="btn-crisis hidden md:inline-flex"
+            className="btn-crisis hidden lg:inline-flex"
           >
             Get help now
           </button>
           <button
             type="button"
             onClick={() => setMobileOpen((open) => !open)}
-            className="inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] xl:hidden"
             aria-expanded={mobileOpen}
             aria-label="Toggle navigation menu"
           >
@@ -121,7 +121,7 @@ export function Header() {
       </nav>
 
       {mobileOpen && (
-        <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)] lg:hidden">
+        <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)] xl:hidden">
           <div className="page-wrap flex flex-col">
             {[
               { href: sectionHref("how-it-works"), label: "How it works" },

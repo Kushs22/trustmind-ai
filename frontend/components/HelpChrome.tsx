@@ -44,13 +44,15 @@ export function HelpChrome() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="btn-crisis fixed bottom-4 left-4 right-4 z-[200] h-12 md:hidden"
-      >
-        Get help now
-      </button>
+      <div className="pointer-events-none fixed inset-x-4 bottom-4 z-[200] md:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="btn-crisis pointer-events-auto h-12 w-full"
+        >
+          Get help now
+        </button>
+      </div>
 
       {open ? (
         <div
