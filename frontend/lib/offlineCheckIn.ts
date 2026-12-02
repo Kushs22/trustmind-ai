@@ -123,16 +123,13 @@ function clausesOf(text: string): string[] {
 function acknowledge(text: string): string {
   const clauses = clausesOf(text);
   if (!clauses.length) {
-    return "I'm here with you. I received your check-in, even if the words were brief.";
+    return "I'm here. I heard you, even in a few words, and I'm not going to rush you.";
   }
   if (clauses.length === 1) {
-    return `I'm sitting with what you just told me. You said: “${clauses[0]}.” I don't want to skip past that.`;
+    return `I hear you. You told me “${clauses[0]},” and I want you to know I took that in — I'm not looking past it.`;
   }
-  const head = clauses
-    .slice(0, -1)
-    .map((clause) => `you said “${clause}”`)
-    .join(", ");
-  return `I'm sitting with all of this, not just one line. ${head.charAt(0).toUpperCase()}${head.slice(1)}, and you also said “${clauses[clauses.length - 1]}.” I want you to feel that every part of that landed with me.`;
+  const listed = clauses.map((clause) => `“${clause}”`).join("; ");
+  return `I hear you, and I'm holding all of it: ${listed}. I'm not going to pick only the easy part.`;
 }
 
 function lifeContext(text: string): string {
@@ -186,38 +183,31 @@ function composeQuickReply(text: string, labels: string[]): string {
     acknowledge(text),
     lifeContext(text),
     themeCare(labels),
-    "I'll speak with you the way I would in a quiet therapy room: softly, in the first person, and without rushing to fix you. I'm TrustMind, not a clinician, and this is not a diagnosis — but I can stay with how this feels.",
-    labels.length
-      ? `If I listen only to your words, what comes through most is ${labels.join(" and ")}. A quick check stays with your story alone. I am not searching trusted pages in this mode, because I want this pass to be about being understood first.`
-      : "A quick check stays with your story alone. I am not searching trusted pages in this mode. From these words I don't hear a strong distress pattern, and that's allowed — you still deserved a warm welcome.",
-    "If it feels safe, we could next talk about what would feel even 5% kinder for you today — a shorter to-do list, a message to someone you trust, or simply permission to rest. I'm here for the next thing you want to say.",
+    "I'm not here to fix you or to put a name on you. I just want you to feel met — as if we were sitting together and I had time.",
+    "If you want, tell me a little more about what's been sitting heaviest. I'll stay with you.",
   ].join("\n\n");
 }
 
 function composeGroundedReply(
   text: string,
   labels: string[],
-  passages: GuidancePassage[],
+  _passages: GuidancePassage[],
 ): string {
-  const woven = passages
-    .slice(0, 3)
-    .map(
-      (passage) =>
-        `${passage.organisation} (${passage.title}) says: “${passage.snippet.split(".").slice(0, 2).join(".").trim()}.”`,
-    )
-    .join(" ");
+  const extra = labels.includes("stress / burnout")
+    ? "When I stay with how stretched you sound, I keep thinking about one kind thing: you don't have to finish the whole load today. If you can put one task down, or take ten quiet minutes, that isn't giving up — that's you looking after yourself."
+    : labels.includes("low mood / depressive signs")
+      ? "I'm also thinking about how heavy days ask so much of you. If all you can do is eat something, wash your face, or send one honest message to someone who cares, that's enough for this hour. I'm proud of you for saying this out loud."
+      : labels.includes("anxiety / worry")
+        ? "I'm with that worried part of you. If your thoughts are racing, we can slow the next minute together: feel your feet, lengthen the out-breath, and let the rest wait. You don't have to solve the whole future right now."
+        : labels.includes("sleep disruption")
+          ? "I'm holding how exhausting broken sleep is. Tonight, if you can, keep the wind-down gentle — same get-up time, less pressure to 'perform' sleep. We can talk more about the nights if you want."
+          : "I want to leave you with something kind rather than a lecture: one small pause, one person you trust if it helps, and permission not to be okay yet. I'm still here.";
   return [
     acknowledge(text),
     lifeContext(text),
     themeCare(labels),
-    "For this grounded check I'm doing something extra: after sitting with you, I looked at trusted UK guidance so you are not left with only my reflection. I'm still speaking as a warm companion, not as a doctor.",
-    labels.length
-      ? `Your words point me toward ${labels.join(" and ")}. That is a careful reading of what you shared, not a label I am putting on you as a diagnosis.`
-      : "I did not hear a strong single theme, and I will not invent one. I can still offer trusted pages that often help when someone is checking in.",
-    woven
-      ? `Here is what those pages add, in plain language. ${woven} I wanted you to see the actual wording, so you can decide whether it fits — I will not hide the source behind a slogan.`
-      : "I could not find a close page match this time, so I will stay with your words rather than force a citation.",
-    "If you want a next step that stays kind: one small anchor (food, a short walk, or a slightly earlier wind-down), and a real person if the heaviness grows. NHS talking therapies and Samaritans (116 123) are there when you want a human voice. I'm still with you if you want to say more.",
+    extra,
+    "I'm on your side in this. If there's more you haven't said yet — the worry underneath the worry — I would like to hear it.",
   ].join("\n\n");
 }
 
@@ -225,7 +215,7 @@ function composeCrisisReply(text: string): string {
   return [
     acknowledge(text),
     "I'm really glad you told me, and I'm taking this seriously. I'm not a crisis counsellor, and I will not try to analyse you when safety matters more.",
-    "If you are in immediate danger, please call 999 or go to A&E. You can also call Samaritans on 116 123 any time — they will listen without judgement. NHS 111, option 2, can help with urgent mental health support in England.",
+    "If you are in immediate danger, please call 999 or go to A&E. You can also call Samaritans on 116 123 any time — they will listen. If you need urgent mental health support in England, 111 and then option 2 can help.",
     "You are not a burden for asking. I want you to reach a person who can stay with you in real time. I'll keep Get help now visible while you do.",
   ].join("\n\n");
 }
