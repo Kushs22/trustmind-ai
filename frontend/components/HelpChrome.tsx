@@ -47,7 +47,7 @@ export function HelpChrome() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="btn-crisis fixed z-[200] md:top-3.5 md:right-6 bottom-4 left-4 right-4 md:left-auto md:bottom-auto h-12 md:h-9 w-auto"
+        className="btn-crisis fixed bottom-4 left-4 right-4 z-[200] h-12 md:hidden"
       >
         Get help now
       </button>
