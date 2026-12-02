@@ -2,7 +2,6 @@ import { proxyToBackend } from "@/lib/backendProxy";
 import type { NextRequest } from "next/server";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
 
 type RouteContext = { params: Promise<{ path: string[] }> };
 
