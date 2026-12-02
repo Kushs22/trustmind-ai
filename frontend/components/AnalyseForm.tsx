@@ -1137,7 +1137,7 @@ export function AnalyseForm() {
       if (pipeline.includes("keyword")) {
         setSaveNotice(
           analysis.message ||
-            "AI providers were unavailable, so this used a basic keyword check-in. Replies may stay in English until Groq/Gemini/OpenAI is working again.",
+            "This used a local trusted-page match while the live model API is paused. Source cards still come from NHS, Mind, and Samaritans extracts.",
         );
       } else if (wantSave && analysis.saved_to_history) {
         const continuityNote = analysis.continuity_used

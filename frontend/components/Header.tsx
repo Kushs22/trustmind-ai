@@ -97,6 +97,13 @@ export function Header() {
           </Link>
           <button
             type="button"
+            onClick={() => openHelpPanel()}
+            className="btn-crisis hidden md:inline-flex"
+          >
+            Get help now
+          </button>
+          <button
+            type="button"
             onClick={() => setMobileOpen((open) => !open)}
             className="inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] lg:hidden"
             aria-expanded={mobileOpen}
