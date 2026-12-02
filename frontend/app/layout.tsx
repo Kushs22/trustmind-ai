@@ -36,10 +36,6 @@ export const metadata: Metadata = {
       "Private, non-diagnostic wellbeing check-ins for anyone who needs support. No account required.",
     images: ["/og-image.png"],
   },
-  icons: {
-    icon: "/favicon.svg",
-    apple: "/apple-icon.svg",
-  },
 };
 
 export const viewport: Viewport = {
