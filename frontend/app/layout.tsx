@@ -15,7 +15,6 @@ const instrument = Instrument_Serif({
   variable: "--font-instrument",
   subsets: ["latin"],
   weight: "400",
-  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -35,10 +34,6 @@ export const metadata: Metadata = {
     description:
       "Private, non-diagnostic wellbeing check-ins for anyone who needs support. No account required.",
     images: ["/og-image.png"],
-  },
-  icons: {
-    icon: "/favicon.svg",
-    apple: "/apple-icon.svg",
   },
 };
 
