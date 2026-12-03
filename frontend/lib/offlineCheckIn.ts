@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isCrisisText, threadHasCrisis } from "@/lib/crisisDetect";
 import { retrieveGuidance, type GuidancePassage } from "@/lib/guidancePassages";
 
 const SAFETY_NOTE =
@@ -47,11 +48,15 @@ const THEMES: Array<{
       "better off dead",
       "don't want to be here",
       "dont want to be here",
+      "don't want to live",
       "no reason to live",
       "self harm",
       "self-harm",
       "hurt myself",
       "end it all",
+      "jump off",
+      "jump of",
+      "off the roof",
     ],
     nextSteps: [
       "If you are in immediate danger, call 999 or go to A&E",
@@ -111,10 +116,6 @@ function detectThemes(text: string) {
   return THEMES.filter((theme) => theme.cues.some((cue) => lower.includes(cue)));
 }
 
-function isCrisisText(text: string): boolean {
-  return detectThemes(text).some((theme) => theme.label.includes("crisis"));
-}
-
 function combinedText(body: Record<string, unknown>): string {
   const parts = [
     body.typed_text,
@@ -151,21 +152,27 @@ function noticeContext(text: string): string[] {
 function composeCrisisReply(): string {
   return [
     "I'm really glad you told me. You don't have to hold this on your own.",
-    "If you're in danger right now, call 999 or go to A&E. You can talk to Samaritans any time on 116 123 — someone will stay on the line with you. In England, call 111 and choose option 2 for urgent mental health support.",
-    "I'm staying with you here. Please tap Get help now as well if that's easier. You matter, and it's okay to get a human on the phone.",
+    "If you're in danger right now, call 999 or go to A&E. Samaritans is 116 123, any time — a person will stay on the line. In England, call 111 and choose option 2 for urgent mental health support.",
+    "I'm still here with you. Tap Get help now if that's easier than typing. You matter.",
   ].join("\n\n");
+}
+
+function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
 function shouldOfferSuggestions(text: string, labels: string[]): boolean {
   if (isCrisisText(text)) return false;
   if (!labels.length) return false;
   const lower = text.toLowerCase();
+  if (/what should i do|what do i do|any advice|can you help me/.test(lower)) {
+    return true;
+  }
+  if (wordCount(text) < 12) return false;
   if (
     /thanks|thank you|that's helpful|thats helpful|i'm okay|im okay|feeling better/.test(
       lower,
-    ) &&
-    labels.length <= 1 &&
-    text.trim().split(/\s+/).length < 12
+    )
   ) {
     return false;
   }
@@ -178,7 +185,7 @@ function spokenSuggestions(text: string, labels: string[]): string {
   const ideas: string[] = [];
   if (labels.includes("low mood / depressive signs")) {
     ideas.push(
-      "if you can manage one small thing — food, a shower, or a short message to someone who cares — that's enough for this hour",
+      "try one small thing — food, a shower, or a short message to someone who cares. That's enough for this hour",
     );
   }
   if (labels.includes("anxiety / worry") || labels.includes("panic-like symptoms")) {
@@ -208,42 +215,75 @@ function spokenSuggestions(text: string, labels: string[]): string {
   return `If it would help, ${picked[0]}. Or ${picked[1]}.${gp} Only if it feels doable — I'm not giving you homework.`;
 }
 
-function composeHumanReply(text: string, labels: string[], grounded: boolean): string {
+function composeHumanReply(
+  text: string,
+  labels: string[],
+  opts: { grounded?: boolean; followUp?: boolean } = {},
+): string {
   const lower = text.toLowerCase();
   const context = noticeContext(text);
-  const opening = context.length
-    ? `I hear you. ${context[0].charAt(0).toUpperCase()}${context[0].slice(1)}${context.length > 1 ? `, and ${context.slice(1).join(", ")}` : ""}. That would weigh on anyone.`
-    : "I hear you. Thank you for trusting me with this — I'm with you.";
+  const followUp = Boolean(opts.followUp);
+  const mixedBody =
+    /\b(horny|turned on|aroused|sexual)\b/.test(lower) &&
+    (labels.includes("low mood / depressive signs") ||
+      /\b(sad|down|empty|numb|low|depress)\b/.test(lower));
 
-  let middle: string;
-  if (labels.includes("low mood / depressive signs") || /depress|empty|numb|hopeless/.test(lower)) {
-    middle =
-      "That hollow, heavy feeling is real. I'm not going to tell you to cheer up. You've been carrying a lot, and it makes sense that it hurts.";
-  } else if (labels.includes("anxiety / worry") || /anxi|worr|nervous/.test(lower)) {
-    middle =
-      "That tight, racing worry is exhausting. I'm right here with it. You don't have to have it all figured out for me to take you seriously.";
-  } else if (labels.includes("panic-like symptoms") || /panic|can't breathe|cant breathe/.test(lower)) {
-    middle =
-      "Those body waves can feel huge. I'm with you. They usually peak and ease — you're not doing this wrong.";
+  const parts: string[] = [];
+
+  if (mixedBody) {
+    parts.push(
+      "That's a confusing mix — feeling low and turned on at the same time doesn't mean you're broken.",
+    );
+    parts.push(
+      "The sad part still counts. I'm not going to make a joke of it or tidy it into one neat box. Stay with whichever side feels louder.",
+    );
+  } else if (
+    labels.includes("low mood / depressive signs") ||
+    /\b(sad|down|empty|numb|hopeless|worthless)\b/.test(lower)
+  ) {
+    parts.push(
+      followUp
+        ? "Yeah. That heavy feeling is real — you don't have to dress it up or shrink it down for me."
+        : "I'm sorry it's sitting on you like this. Feeling this sad isn't you being dramatic.",
+    );
+    if (context[0]) {
+      parts.push(`And ${context[0]} — that would weigh on anyone.`);
+    }
+  } else if (labels.includes("anxiety / worry") || /anxi|worr|nervous|on edge/.test(lower)) {
+    parts.push(
+      "That tight, racing worry is exhausting. You don't have to have it all figured out for me to take you seriously.",
+    );
+  } else if (
+    labels.includes("panic-like symptoms") ||
+    /panic|can't breathe|cant breathe/.test(lower)
+  ) {
+    parts.push(
+      "Those body waves can feel huge. They usually peak and ease — you're not doing this wrong.",
+    );
   } else if (labels.includes("stress / burnout") || /stress|overwhelm|burnout/.test(lower)) {
-    middle =
-      "It sounds like you've been running on empty. That's not you failing. That's you having had too much on your plate for too long.";
-  } else if (labels.includes("sleep disruption") || /sleep|insomnia|tired/.test(lower)) {
-    middle =
-      "Being this tired makes everything louder. I'm holding that with you — rest isn't a luxury when you feel like this.";
+    parts.push(
+      "It sounds like you've been running on empty. That's not you failing — that's too much on your plate for too long.",
+    );
+  } else if (labels.includes("sleep disruption") || /\b(insomnia|can't sleep|cant sleep)\b/.test(lower)) {
+    parts.push(
+      "Being this tired makes everything louder. Rest isn't a luxury when you feel like this.",
+    );
+  } else if (followUp) {
+    parts.push("I'm with you. Keep going if you want — I'll stay with whatever this is.");
   } else {
-    middle =
-      "Whatever this is, you don't have to dress it up for me. I'm listening.";
+    parts.push("I'm here with you. You don't have to tidy this up for me.");
   }
 
   const offer = shouldOfferSuggestions(text, labels)
     ? spokenSuggestions(text, labels)
     : "";
-  const close = grounded
-    ? "I'm still here if you want to say more."
-    : "I'm staying with you.";
+  if (offer) parts.push(offer);
 
-  return [opening, middle, offer, close].filter(Boolean).join("\n\n");
+  if (!followUp && parts.length < 3) {
+    parts.push("Say more if you want to.");
+  }
+
+  return parts.join("\n\n");
 }
 
 function toEvidence(passages: GuidancePassage[]) {
@@ -263,7 +303,7 @@ function toEvidence(passages: GuidancePassage[]) {
 export function fallbackHealth() {
   return NextResponse.json({
     status: "ok",
-    version: "fallback-2",
+    version: "fallback-3",
     mode: "vercel-fallback",
     backend: "paused",
   });
@@ -368,7 +408,10 @@ export function fallbackAnalyse(body: Record<string, unknown>) {
   const n = matched.length;
   const concern = n >= 3 ? "Moderate" : n >= 1 ? "Low" : "Low";
   const confidence = n >= 3 ? 0.74 : n >= 1 ? 0.8 : 0.7;
-  const explanation = composeHumanReply(text, labels, mode === "rag");
+  const explanation = composeHumanReply(text, labels, {
+    grounded: mode === "rag",
+    followUp: false,
+  });
 
   const steps: string[] = [];
 
@@ -424,17 +467,17 @@ export function fallbackAnalyse(body: Record<string, unknown>) {
 
 export function fallbackChat(body: Record<string, unknown>) {
   const message = combinedText(body) || "thanks for checking in";
-  const crisis = isCrisisText(message);
+  const history = Array.isArray(body.history) ? body.history : [];
+  const crisis = threadHasCrisis(message, history);
   const labels = detectThemes(message).map((theme) => theme.label);
   const reply = crisis
     ? composeCrisisReply()
-    : composeHumanReply(message, labels, false);
-  const history = Array.isArray(body.history) ? body.history : [];
+    : composeHumanReply(message, labels, { grounded: false, followUp: true });
   return NextResponse.json({
     check_in_id: null,
     reply,
     safety_triggered: crisis,
-    support_resources: SUPPORT_RESOURCES,
+    support_resources: crisis ? SUPPORT_RESOURCES : [],
     messages: [
       ...history,
       { role: "user", content: message },
