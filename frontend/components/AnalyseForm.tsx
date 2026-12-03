@@ -39,6 +39,7 @@ import {
   sanitizeAnalyseForUserText,
 } from "@/lib/displayLabels";
 import { useFileUpload } from "@/hooks/useFileUpload";
+import { isCrisisText } from "@/lib/crisisDetect";
 
 const PROCESSING_DURATION_MS = 350;
 const SHORT_INPUT_TIP_WORDS = 12;
@@ -1289,14 +1290,20 @@ export function AnalyseForm() {
         setActiveCheckInId(response.check_in_id);
       }
       if (
-        response.support_resources?.length &&
-        !isPositiveLowDistressCheckin(
-          lastCheckInRef.current?.typed_text ||
-            lastCheckInRef.current?.userOpening ||
-            outgoing,
-        )
+        response.safety_triggered ||
+        isCrisisText(outgoing) ||
+        (response.support_resources?.length &&
+          !isPositiveLowDistressCheckin(
+            lastCheckInRef.current?.typed_text ||
+              lastCheckInRef.current?.userOpening ||
+              outgoing,
+          ))
       ) {
-        setChatSupportResources(response.support_resources);
+        setChatSupportResources(
+          response.support_resources?.length
+            ? response.support_resources
+            : FALLBACK_SUPPORT_RESOURCES,
+        );
       }
     } catch (err) {
       setMessages(prior);
