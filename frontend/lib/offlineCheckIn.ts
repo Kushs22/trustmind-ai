@@ -36,11 +36,22 @@ const THEMES: Array<{
       "suicide",
       "suicidal",
       "kill myself",
+      "kill my self",
+      "wanna kill",
+      "want to kill",
+      "gonna kill",
+      "going to kill",
       "end my life",
       "want to die",
+      "wanna die",
+      "better off dead",
+      "don't want to be here",
+      "dont want to be here",
+      "no reason to live",
       "self harm",
       "self-harm",
       "hurt myself",
+      "end it all",
     ],
     nextSteps: [
       "If you are in immediate danger, call 999 or go to A&E",
@@ -100,6 +111,10 @@ function detectThemes(text: string) {
   return THEMES.filter((theme) => theme.cues.some((cue) => lower.includes(cue)));
 }
 
+function isCrisisText(text: string): boolean {
+  return detectThemes(text).some((theme) => theme.label.includes("crisis"));
+}
+
 function combinedText(body: Record<string, unknown>): string {
   const parts = [
     body.typed_text,
@@ -112,112 +127,68 @@ function combinedText(body: Record<string, unknown>): string {
   return parts.join(" ");
 }
 
-function clausesOf(text: string): string[] {
-  return text
-    .split(/[.!?;\n]+/)
-    .map((part) => part.trim().replace(/^["'“”]+|["'“”]+$/g, ""))
-    .filter((part) => part.length > 2)
-    .slice(0, 6);
-}
-
-function acknowledge(text: string): string {
-  const clauses = clausesOf(text);
-  if (!clauses.length) {
-    return "I'm here. I heard you, even in a few words, and I'm not going to rush you.";
-  }
-  if (clauses.length === 1) {
-    return `I hear you. You told me “${clauses[0]},” and I want you to know I took that in — I'm not looking past it.`;
-  }
-  const listed = clauses.map((clause) => `“${clause}”`).join("; ");
-  return `I hear you, and I'm holding all of it: ${listed}. I'm not going to pick only the easy part.`;
-}
-
-function lifeContext(text: string): string {
+function noticeContext(text: string): string[] {
   const lower = text.toLowerCase();
   const bits: string[] = [];
   if (/universit|student|course|essay|exam|assignment|lectur|campus/.test(lower)) {
-    bits.push("the weight of study and university");
+    bits.push("uni and study have been a lot");
   }
   if (/\bwork\b|job|shift|boss|office|colleague/.test(lower)) {
-    bits.push("work");
+    bits.push("work has been sitting on you");
   }
   if (/sleep|insomnia|awake|tired|night/.test(lower)) {
-    bits.push("how rest has been slipping");
+    bits.push("sleep hasn't been kind");
   }
-  if (/friend|family|mum|dad|partner|lonely|alone/.test(lower)) {
-    bits.push("the people around you");
+  if (/friend|family|mum|mom|dad|partner|lonely|alone/.test(lower)) {
+    bits.push("it's been lonely around other people too");
   }
-  if (/two weeks|2 weeks|few weeks|weeks|months|days/.test(lower)) {
-    bits.push("how long this has already lasted");
+  if (/two weeks|2 weeks|few weeks|weeks|months/.test(lower)) {
+    bits.push("this has been going on for a while");
   }
-  if (!bits.length) {
-    return "I notice you trusted me with something tender, even without spelling out every detail.";
-  }
-  return `I especially notice ${bits.join(", ")} — those are not small things, and I'm treating them as part of the whole picture.`;
+  return bits;
 }
 
-function themeCare(labels: string[]): string {
-  if (labels.some((label) => label.includes("crisis"))) {
-    return "The most important thing I want to say, gently and clearly, is that you do not have to hold this alone tonight.";
-  }
-  if (labels.includes("low mood / depressive signs")) {
-    return "When mood drops like this, I often hear people describe a heaviness that makes even ordinary days feel far away. I believe you. I'm not going to tell you to snap out of it.";
-  }
-  if (labels.includes("anxiety / worry")) {
-    return "Anxiety can make the mind race ahead of the body — as if something bad is already on its way. I hear that tension, and I want to slow down with you rather than rush you.";
-  }
-  if (labels.includes("panic-like symptoms")) {
-    return "Those body surges can feel terrifying even when they pass. I'm with you in how frightening that is, and I want to remind you that a panic wave is usually a peak, not a verdict.";
-  }
-  if (labels.includes("stress / burnout")) {
-    return "It sounds as if the load has been bigger than the room you have to carry it. I don't see that as failure. I see someone who has been trying for a long time.";
-  }
-  if (labels.includes("sleep disruption")) {
-    return "When sleep frays, everything else can feel sharper the next day. I'm holding that tiredness with you, not treating it as an afterthought.";
-  }
-  return "Whatever name we put on this, I want you to know I am listening as a careful companion, not as someone here to judge or to diagnose you.";
-}
-
-function composeQuickReply(text: string, labels: string[]): string {
+function composeCrisisReply(): string {
   return [
-    acknowledge(text),
-    lifeContext(text),
-    themeCare(labels),
-    "I'm not here to fix you or to put a name on you. I just want you to feel met — as if we were sitting together and I had time.",
-    "If you want, tell me a little more about what's been sitting heaviest. I'll stay with you.",
+    "I'm really glad you told me. You don't have to hold this on your own.",
+    "If you're in danger right now, call 999 or go to A&E. You can talk to Samaritans any time on 116 123 — someone will stay on the line with you. In England, call 111 and choose option 2 for urgent mental health support.",
+    "I'm staying with you here. Please tap Get help now as well if that's easier. You matter, and it's okay to get a human on the phone.",
   ].join("\n\n");
 }
 
-function composeGroundedReply(
-  text: string,
-  labels: string[],
-  _passages: GuidancePassage[],
-): string {
-  const extra = labels.includes("stress / burnout")
-    ? "When I stay with how stretched you sound, I keep thinking about one kind thing: you don't have to finish the whole load today. If you can put one task down, or take ten quiet minutes, that isn't giving up — that's you looking after yourself."
-    : labels.includes("low mood / depressive signs")
-      ? "I'm also thinking about how heavy days ask so much of you. If all you can do is eat something, wash your face, or send one honest message to someone who cares, that's enough for this hour. I'm proud of you for saying this out loud."
-      : labels.includes("anxiety / worry")
-        ? "I'm with that worried part of you. If your thoughts are racing, we can slow the next minute together: feel your feet, lengthen the out-breath, and let the rest wait. You don't have to solve the whole future right now."
-        : labels.includes("sleep disruption")
-          ? "I'm holding how exhausting broken sleep is. Tonight, if you can, keep the wind-down gentle — same get-up time, less pressure to 'perform' sleep. We can talk more about the nights if you want."
-          : "I want to leave you with something kind rather than a lecture: one small pause, one person you trust if it helps, and permission not to be okay yet. I'm still here.";
-  return [
-    acknowledge(text),
-    lifeContext(text),
-    themeCare(labels),
-    extra,
-    "I'm on your side in this. If there's more you haven't said yet — the worry underneath the worry — I would like to hear it.",
-  ].join("\n\n");
-}
+function composeHumanReply(text: string, labels: string[], grounded: boolean): string {
+  const lower = text.toLowerCase();
+  const context = noticeContext(text);
+  const opening = context.length
+    ? `I hear you. ${context[0].charAt(0).toUpperCase()}${context[0].slice(1)}${context.length > 1 ? `, and ${context.slice(1).join(", ")}` : ""}. That would weigh on anyone.`
+    : "I hear you. Thank you for trusting me with this — I'm with you.";
 
-function composeCrisisReply(text: string): string {
-  return [
-    acknowledge(text),
-    "I'm really glad you told me, and I'm taking this seriously. I'm not a crisis counsellor, and I will not try to analyse you when safety matters more.",
-    "If you are in immediate danger, please call 999 or go to A&E. You can also call Samaritans on 116 123 any time — they will listen. If you need urgent mental health support in England, 111 and then option 2 can help.",
-    "You are not a burden for asking. I want you to reach a person who can stay with you in real time. I'll keep Get help now visible while you do.",
-  ].join("\n\n");
+  let middle: string;
+  if (labels.includes("low mood / depressive signs") || /depress|empty|numb|hopeless/.test(lower)) {
+    middle =
+      "That hollow, heavy feeling is real. I'm not going to tell you to cheer up. You've been carrying a lot, and it makes sense that it hurts.";
+  } else if (labels.includes("anxiety / worry") || /anxi|worr|nervous/.test(lower)) {
+    middle =
+      "That tight, racing worry is exhausting. I'm right here with it. You don't have to have it all figured out for me to take you seriously.";
+  } else if (labels.includes("panic-like symptoms") || /panic|can't breathe|cant breathe/.test(lower)) {
+    middle =
+      "Those body waves can feel huge. I'm with you. They usually peak and ease — you're not doing this wrong.";
+  } else if (labels.includes("stress / burnout") || /stress|overwhelm|burnout/.test(lower)) {
+    middle =
+      "It sounds like you've been running on empty. That's not you failing. That's you having had too much on your plate for too long.";
+  } else if (labels.includes("sleep disruption") || /sleep|insomnia|tired/.test(lower)) {
+    middle =
+      "Being this tired makes everything louder. I'm holding that with you — rest isn't a luxury when you feel like this.";
+  } else {
+    middle =
+      "Whatever this is, you don't have to dress it up for me. I'm listening.";
+  }
+
+  const close = grounded
+    ? "You don't have to sort the whole thing tonight. One kind thing is enough: a pause, a glass of water, or a message to someone who cares. I'm still here if you want to say more."
+    : "I'm staying with you. If you want to say what feels worst right now, I'll listen.";
+
+  return [opening, middle, close].join("\n\n");
 }
 
 function toEvidence(passages: GuidancePassage[]) {
@@ -291,13 +262,13 @@ export function fallbackAnalyse(body: Record<string, unknown>) {
   const text = combinedText(body) || "a short check-in";
   const mode = String(body.pipeline_mode || "rag").toLowerCase() === "llm" ? "llm" : "rag";
   const matched = detectThemes(text);
-  const crisis = matched.some((theme) => theme.label.includes("crisis"));
-  const passages = mode === "rag" ? retrieveGuidance(text, crisis ? 2 : 3) : [];
+  const crisis = isCrisisText(text);
+  const passages = mode === "rag" && !crisis ? retrieveGuidance(text, 3) : [];
   const evidence = toEvidence(passages);
   const labels = matched.map((theme) => theme.label);
 
   if (crisis) {
-    const explanation = composeCrisisReply(text);
+    const explanation = composeCrisisReply();
     return NextResponse.json({
       id: null,
       status: "abstained",
@@ -342,10 +313,7 @@ export function fallbackAnalyse(body: Record<string, unknown>) {
   const n = matched.length;
   const concern = n >= 3 ? "Moderate" : n >= 1 ? "Low" : "Low";
   const confidence = n >= 3 ? 0.74 : n >= 1 ? 0.8 : 0.7;
-  const explanation =
-    mode === "llm"
-      ? composeQuickReply(text, labels)
-      : composeGroundedReply(text, labels, passages);
+  const explanation = composeHumanReply(text, labels, mode === "rag");
 
   const nextSteps = matched.flatMap((theme) => theme.nextSteps).slice(0, 3);
   const steps = nextSteps.length
@@ -408,19 +376,16 @@ export function fallbackAnalyse(body: Record<string, unknown>) {
 
 export function fallbackChat(body: Record<string, unknown>) {
   const message = combinedText(body) || "thanks for checking in";
-  const matched = detectThemes(message);
-  const labels = matched.map((theme) => theme.label);
-  const reply = [
-    acknowledge(message),
-    lifeContext(message),
-    themeCare(labels),
-    "I'm still here in the same quiet way — first person, unhurried, not diagnosing you. If you want to go further, tell me what feels heaviest right now and I will stay with that part.",
-  ].join("\n\n");
+  const crisis = isCrisisText(message);
+  const labels = detectThemes(message).map((theme) => theme.label);
+  const reply = crisis
+    ? composeCrisisReply()
+    : composeHumanReply(message, labels, false);
   const history = Array.isArray(body.history) ? body.history : [];
   return NextResponse.json({
     check_in_id: null,
     reply,
-    safety_triggered: false,
+    safety_triggered: crisis,
     support_resources: SUPPORT_RESOURCES,
     messages: [
       ...history,
