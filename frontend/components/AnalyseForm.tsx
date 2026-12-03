@@ -39,7 +39,6 @@ import {
   sanitizeAnalyseForUserText,
 } from "@/lib/displayLabels";
 import { useFileUpload } from "@/hooks/useFileUpload";
-import { LocalSupportCard } from "@/components/LocalSupportCard";
 
 const PROCESSING_DURATION_MS = 350;
 const SHORT_INPUT_TIP_WORDS = 12;
@@ -2063,9 +2062,6 @@ export function AnalyseForm() {
           {trustDetailsCard}
           {groundingReliabilityPanel}
           {groundedSourcesPanel}
-          {result?.local_support ? (
-            <LocalSupportCard support={result.local_support} />
-          ) : null}
           {supportResourcesPanel}
 
           {result && (

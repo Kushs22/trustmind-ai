@@ -11,7 +11,7 @@ export function LocalSupportCard({ support }: { support: LocalSupport }) {
     <section className="rounded-2xl border border-indigo-200/80 bg-indigo-50/40 px-4 py-4 shadow-sm dark:border-indigo-900/70 dark:bg-indigo-950/20">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-xs font-medium uppercase tracking-wide text-indigo-800 dark:text-indigo-300">
-          Nearby in Bristol · Nyata AI
+          Nearby support
         </p>
         <span className="text-[11px] font-medium text-indigo-700 dark:text-indigo-400">
           Live local listings

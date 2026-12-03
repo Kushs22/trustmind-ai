@@ -5,7 +5,7 @@ import { PageBackground } from "@/components/PageBackground";
 export const metadata: Metadata = {
   title: "Resources — TrustMind AI",
   description:
-    "Crisis numbers, NHS and charity support, and live Bristol listings via Nyata AI.",
+    "Crisis numbers, NHS services, and UK charity support.",
 };
 
 const resourceCategories = [
@@ -47,13 +47,13 @@ const resourceCategories = [
     ],
   },
   {
-    title: "Bristol, with Nyata AI",
-    description: "Live local services appear on your check-in when Nyata finds a match.",
+    title: "Listening lines",
+    description: "Someone who will listen if you want to talk now.",
     items: [
       {
-        name: "Nyata AI",
-        detail: "Community meals, groups, and support listed by verified local organisations.",
-        href: "https://nyataai.co.uk",
+        name: "Samaritans",
+        detail: "Call 116 123, free, 24/7, UK and ROI.",
+        href: "https://www.samaritans.org/",
       },
       {
         name: "Bristol Mindline",
