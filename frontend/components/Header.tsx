@@ -185,16 +185,8 @@ export function Footer() {
           <BrandMark inverted />
           <p className="mt-3 max-w-sm text-[14px] text-[var(--color-dark-muted)]">
             A calm check-in for anyone who is struggling. Private by default,
-            with trusted UK guidance and live Bristol support from Nyata AI.
+            with trusted UK guidance.
           </p>
-          <a
-            href="https://nyataai.co.uk"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-1 text-[14px] text-[var(--color-dark-muted)] hover:text-[var(--color-dark-text)]"
-          >
-            Local listings powered by Nyata AI →
-          </a>
         </div>
 
         <div>
@@ -238,17 +230,7 @@ export function Footer() {
 
       <div className="page-wrap mt-10 flex flex-col gap-3 border-t border-[var(--color-dark-border)] pt-6 text-[13px] text-[var(--color-dark-muted)] md:flex-row md:items-center md:justify-between">
         <p>
-          © {new Date().getFullYear()} TrustMind AI · Local Bristol listings in
-          collaboration with{" "}
-          <a
-            href="https://nyataai.co.uk"
-            className="hover:text-[var(--color-dark-text)]"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Nyata AI
-          </a>
-          .
+          © {new Date().getFullYear()} TrustMind AI.
         </p>
         <div className="flex gap-4">
           <a href="mailto:support@trustmind.ai?subject=TrustMind%20problem%20report" className="hover:text-[var(--color-dark-text)]">

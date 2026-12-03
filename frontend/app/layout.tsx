@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Instrument_Serif, Inter } from "next/font/google";
 import { HelpChrome } from "@/components/HelpChrome";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { WarmupClient } from "@/components/WarmupClient";
@@ -11,10 +11,17 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
 });
 
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+});
+
 export const metadata: Metadata = {
   title: "TrustMind AI — a calm place to check in",
   description:
-    "Private, non-diagnostic wellbeing check-ins for anyone who needs support. Grounded in trusted UK guidance, with live Bristol help from Nyata AI.",
+    "Private, non-diagnostic wellbeing check-ins for anyone who needs support. Grounded in trusted UK guidance.",
   openGraph: {
     title: "TrustMind AI — a calm place to check in",
     description:
@@ -44,7 +51,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} scroll-smooth antialiased`}
+      className={`${inter.variable} ${instrument.variable} scroll-smooth antialiased`}
     >
       <body className="min-h-screen font-sans">
         <ThemeProvider>

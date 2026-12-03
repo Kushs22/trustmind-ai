@@ -84,8 +84,8 @@ const heroPoints = [
     detail: "NHS, Mind and Samaritans extracts, only when we actually retrieved them.",
   },
   {
-    label: "Help near you",
-    detail: "Live Bristol services from Nyata AI, next to national helplines.",
+    label: "Help when you need it",
+    detail: "National helplines stay one tap away on every page.",
   },
   {
     label: "Private by default",
@@ -123,7 +123,7 @@ export function HeroSection() {
           className="animate-fade-up inline-flex items-center rounded-[var(--radius-pill)] bg-[var(--color-brand-soft)] px-3 py-1 text-[13px] font-medium text-[var(--color-brand)]"
           style={{ animationDelay: "0ms" }}
         >
-          TrustMind AI × Nyata AI
+          A calm place to check in
         </p>
         <h1 className="hero-title animate-fade-up mt-6 max-w-[820px] font-normal" style={{ animationDelay: "80ms" }}>
           When things feel heavy, <em>talk it through here.</em>
@@ -133,9 +133,8 @@ export function HeroSection() {
           style={{ animationDelay: "160ms", lineHeight: 1.75 }}
         >
           A private check-in for anyone who is anxious, low, overwhelmed, or
-          just needs to put something into words. We reply in your language,
-          ground answers in trusted UK guidance, and can point to live
-          Bristol support.
+          just needs to put something into words. We ground replies in trusted
+          UK guidance when it helps — never a diagnosis.
         </p>
         <div className="animate-fade-up mt-8 flex w-full flex-col items-stretch justify-center gap-4 sm:w-auto sm:flex-row" style={{ animationDelay: "240ms" }}>
           <Link href="/analyse" className="btn-primary btn-lg w-full sm:w-auto">
@@ -153,7 +152,7 @@ export function HeroSection() {
           {[
             ["100% private", "No data sold"],
             ["Anonymous", "No account needed"],
-            ["Bristol ♥", "Local support included"],
+            ["UK guidance", "NHS · Mind · Samaritans"],
           ].map(([label, sub]) => (
             <div key={label} className="flex-1 px-5 py-4">
               <p className="text-[13px] font-semibold">{label}</p>
@@ -187,8 +186,7 @@ export function TrustBar() {
   return (
     <div className="border-y border-[var(--color-border)] bg-[var(--color-bg-alt)] py-5">
       <p className="page-wrap text-center text-[13px] font-medium leading-relaxed text-[var(--color-text-muted)]">
-        HTTPS encrypted · No ads · No data sold · Built by MSc AI researchers ·
-        Local Bristol support via Nyata AI
+        HTTPS encrypted · No ads · No data sold · Built by MSc AI researchers
       </p>
     </div>
   );
@@ -209,9 +207,9 @@ const features = [
   },
   {
     icon: MapPinIcon,
-    title: "Local help, when you want it",
+    title: "Crisis help, always in reach",
     description:
-      "Nyata AI can add live Bristol groups, meals, and support services next to national helplines — without replacing them.",
+      "Get help now stays on every page with Samaritans, NHS 111, and 999 — independent of the model.",
   },
 ];
 
@@ -465,8 +463,8 @@ export function CTASection() {
         <div className="rounded-[var(--radius-xl)] bg-[var(--color-surface)] px-8 py-16 text-center shadow-[var(--shadow-md)] sm:px-16">
           <h2>You do not have to carry this alone</h2>
           <p className="mx-auto mt-4 max-w-xl text-[var(--color-text-secondary)]">
-            Check in anonymously in a few minutes. If you want, we can also
-            point you to someone nearby in Bristol.
+            Check in anonymously in a few minutes. Get help now is there if
+            you need a person on the phone.
           </p>
           <Link href="/analyse" className="btn-primary btn-lg mt-8">
             Start a private check-in
