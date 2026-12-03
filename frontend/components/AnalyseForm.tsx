@@ -2070,25 +2070,6 @@ export function AnalyseForm() {
 
           {result && (
             <div className="space-y-3">
-              {result.safe_next_steps && result.safe_next_steps.length > 0 && (
-                <div className="rounded-xl border border-teal-200/70 bg-teal-50/40 px-4 py-4 dark:border-teal-900/70 dark:bg-teal-950/25">
-                  <p className="text-xs font-medium uppercase tracking-wide text-teal-700 dark:text-teal-300">
-                    Supportive next steps
-                  </p>
-                  <ul className="mt-3 space-y-2">
-                    {result.safe_next_steps.map((step) => (
-                      <li
-                        key={step}
-                        className="flex items-start gap-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300"
-                      >
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" />
-                        {step}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
               <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-800/60">
                 <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   A note on care
