@@ -156,6 +156,58 @@ function composeCrisisReply(): string {
   ].join("\n\n");
 }
 
+function shouldOfferSuggestions(text: string, labels: string[]): boolean {
+  if (isCrisisText(text)) return false;
+  if (!labels.length) return false;
+  const lower = text.toLowerCase();
+  if (
+    /thanks|thank you|that's helpful|thats helpful|i'm okay|im okay|feeling better/.test(
+      lower,
+    ) &&
+    labels.length <= 1 &&
+    text.trim().split(/\s+/).length < 12
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function spokenSuggestions(text: string, labels: string[]): string {
+  const lower = text.toLowerCase();
+  const lasting = /week|month|days|always|every day|everyday/.test(lower);
+  const ideas: string[] = [];
+  if (labels.includes("low mood / depressive signs")) {
+    ideas.push(
+      "if you can manage one small thing — food, a shower, or a short message to someone who cares — that's enough for this hour",
+    );
+  }
+  if (labels.includes("anxiety / worry") || labels.includes("panic-like symptoms")) {
+    ideas.push(
+      "when it spikes, try slowing the out-breath for a minute and putting both feet on the floor — you don't have to solve the whole future right now",
+    );
+  }
+  if (labels.includes("stress / burnout")) {
+    ideas.push(
+      "you could put one task down until tomorrow, or take ten quiet minutes away from the thing that's driving this",
+    );
+  }
+  if (labels.includes("sleep disruption")) {
+    ideas.push(
+      "a similar get-up time and a gentler last hour before bed can take a little pressure off, even after a rough night",
+    );
+  }
+  const picked = ideas.slice(0, 2);
+  if (!picked.length) return "";
+  const gp =
+    lasting && labels.includes("low mood / depressive signs")
+      ? " And if this has been weeks rather than a bad day, talking to a GP is a reasonable, kind step — not a weakness."
+      : "";
+  if (picked.length === 1) {
+    return `If it would help, ${picked[0]}.${gp} Only if it feels doable — I'm not giving you homework.`;
+  }
+  return `If it would help, ${picked[0]}. Or ${picked[1]}.${gp} Only if it feels doable — I'm not giving you homework.`;
+}
+
 function composeHumanReply(text: string, labels: string[], grounded: boolean): string {
   const lower = text.toLowerCase();
   const context = noticeContext(text);
@@ -184,11 +236,14 @@ function composeHumanReply(text: string, labels: string[], grounded: boolean): s
       "Whatever this is, you don't have to dress it up for me. I'm listening.";
   }
 
+  const offer = shouldOfferSuggestions(text, labels)
+    ? spokenSuggestions(text, labels)
+    : "";
   const close = grounded
-    ? "You don't have to sort the whole thing tonight. One kind thing is enough: a pause, a glass of water, or a message to someone who cares. I'm still here if you want to say more."
-    : "I'm staying with you. If you want to say what feels worst right now, I'll listen.";
+    ? "I'm still here if you want to say more."
+    : "I'm staying with you.";
 
-  return [opening, middle, close].join("\n\n");
+  return [opening, middle, offer, close].filter(Boolean).join("\n\n");
 }
 
 function toEvidence(passages: GuidancePassage[]) {
@@ -315,14 +370,7 @@ export function fallbackAnalyse(body: Record<string, unknown>) {
   const confidence = n >= 3 ? 0.74 : n >= 1 ? 0.8 : 0.7;
   const explanation = composeHumanReply(text, labels, mode === "rag");
 
-  const nextSteps = matched.flatMap((theme) => theme.nextSteps).slice(0, 3);
-  const steps = nextSteps.length
-    ? nextSteps
-    : [
-        "If it helps, talk with someone you trust about how you're feeling",
-        "Look at NHS, Mind, or Samaritans if you want extra support",
-        "Reach out for professional support if things feel heavier or worsen",
-      ];
+  const steps: string[] = [];
 
   return NextResponse.json({
     id: null,
